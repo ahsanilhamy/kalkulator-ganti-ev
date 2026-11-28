@@ -1,8 +1,12 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kalkulator Ganti EV</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap">
 <style>
+[hidden]{display:none!important}
+body{margin:0}
 /* Layout: satu kolom, form di atas, hasil lengkap di bawah, blok afiliasi paling akhir. Gaya navy + hijau + kuning akun nolbensin.ev.id, dark-first. */
 :root{
   --bg:#0a1222; --surface:#0e1a30; --surface2:#122240; --line:#1f3050; --fg:#e8eefb; --mute:#93a3c4;
@@ -72,7 +76,7 @@ input:focus,select:focus{border-color:var(--green)}
 .disc{font-size:12.5px;color:var(--mute);margin:0 0 12px}
 .req{color:var(--red);font-weight:700;margin-left:3px}
 .opt{font-size:11px;color:var(--mute);opacity:.8;margin-left:6px}
-input.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+input.bad,select.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
 .legend2{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mute);margin:10px 0 0}
 .legend2 b{color:var(--red)}
 .copy:disabled{opacity:.4;cursor:not-allowed}
@@ -103,6 +107,16 @@ body{padding-block-end:210px}
 .pcard b{font:600 13.5px/1.35 var(--font-d);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pcard .go{align-self:stretch;text-align:center;margin-top:auto}
 @media (prefers-reduced-motion:no-preference){#adBody{animation:adin .35s ease}@keyframes adin{from{opacity:0}to{opacity:1}}}
+
+details.det{grid-column:1/-1;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+details.det>summary{cursor:pointer;font-size:12.5px;color:var(--green);font-weight:600;list-style:none}
+details.det>summary::-webkit-details-marker{display:none}
+details.det>summary::after{content:" \25BE"}
+details.det[open]>summary::after{content:" \25B4"}
+details.det .fields{margin-top:10px}
+.pick{grid-column:1/-1}
+.pick select{font-size:15px;padding:12px}
+.cinfo{grid-column:1/-1;font-size:12px;color:var(--mute);margin:-4px 0 0}
 footer{font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
 footer p{margin:0 0 6px}
 @media (max-width:640px){.cols,.fields{grid-template-columns:1fr}.bar-row{grid-template-columns:1fr}}
@@ -127,38 +141,52 @@ footer p{margin:0 0 6px}
     <div class="panel">
       <h2>Mobil lu sekarang</h2>
       <div class="fields">
-        <label>BBM
-          <select id="oFuel"><option value="10000">Pertalite</option><option value="16300" selected>Pertamax</option><option value="0">Isi sendiri</option></select>
+        <label class="pick"><span>Pilih mobil lu <b class="req">*</b></span>
+          <select id="oCar"></select>
         </label>
-        <label>Harga BBM (Rp/liter)<input id="oPrice" type="number" inputmode="decimal" min="0" step="100" value="16300"></label>
-        <label>Konsumsi (km per liter)<input id="oKmpl" type="number" inputmode="decimal" min="1" step="0.1" value="11"></label>
-        <label>Pemakaian (km per bulan)<input id="km" type="number" inputmode="decimal" min="0" step="50" value="1500"></label>
-        <label>Harga jual sekarang (juta Rp)<input id="oSale" type="number" inputmode="decimal" min="0" step="1" value="200"></label>
+        <p class="cinfo" id="oInfo"></p>
+        <label>Pemakaian (km per bulan)<input id="km" type="number" inputmode="decimal" min="0" step="50" placeholder="contoh 1000"></label>
+        <label>Harga jual sekarang (juta Rp)<input id="oSale" type="number" inputmode="decimal" min="0" step="1" placeholder="contoh 200"></label>
+        <details class="det" id="oDet"><summary>Detail otomatis (BBM, konsumsi, biaya tahunan)</summary>
+        <div class="fields">
+        <label>BBM
+          <select id="oFuel"><option value="10000">Pertalite</option><option value="16300" selected>Pertamax</option><option value="20000">Pertamax Turbo</option><option value="24200">Dexlite</option><option value="0">Isi sendiri</option></select>
+        </label>
+        <label>Harga BBM (Rp/liter)<input id="oPrice" type="number" inputmode="decimal" min="0" step="100"></label>
+        <label>Konsumsi (km per liter)<input id="oKmpl" type="number" inputmode="decimal" min="1" step="0.1"></label>
         <label>Susut 5 tahun (%)<input id="oDep" type="number" inputmode="decimal" min="0" max="100" step="1" value="30"></label>
         <label>Servis + ban (juta Rp/tahun)<input id="oServ" type="number" inputmode="decimal" min="0" step="0.1" value="4"></label>
         <label>Pajak (juta Rp/tahun)<input id="oTax" type="number" inputmode="decimal" min="0" step="0.1" value="3.5"></label>
         <label class="full">Asuransi (juta Rp/tahun, isi 0 kalau tidak ada)<input id="oIns" type="number" inputmode="decimal" min="0" step="0.1" value="3"></label>
+        </div></details>
       </div>
     </div>
 
     <div class="panel">
       <h2>Mobil baru incaran</h2>
       <div class="fields">
+        <label class="pick"><span>Pilih mobil listrik atau PHEV <b class="req">*</b></span>
+          <select id="nCar"></select>
+        </label>
+        <p class="cinfo" id="nInfo"></p>
+        <label class="full">Tarif listrik rumah
+          <select id="nTariffSel"><option value="1352">900 VA: Rp1.352/kWh</option><option value="1444.7">1.300 dan 2.200 VA: Rp1.444,70/kWh</option><option value="1699.53" selected>3.500 VA ke atas: Rp1.699,53/kWh</option></select>
+        </label>
+        <details class="det" id="nDet"><summary>Detail otomatis (harga, konsumsi, biaya tahunan)</summary>
+        <div class="fields">
         <label>Tipe
           <select id="nType"><option value="ev" selected>Listrik murni (EV)</option><option value="phev">Plug-in hybrid (PHEV)</option></select>
         </label>
-        <label>Harga beli (juta Rp)<input id="nPrice" type="number" inputmode="decimal" min="0" step="1" value="300"></label>
-        <label>Konsumsi listrik (kWh per 100 km)<input id="nKwh" type="number" inputmode="decimal" min="1" step="0.1" value="14.2"></label>
-        <label>Tarif listrik rumah
-          <select id="nTariffSel"><option value="1352">900 VA: Rp1.352/kWh</option><option value="1444.7">1.300 dan 2.200 VA: Rp1.444,70/kWh</option><option value="1699.53" selected>3.500 VA ke atas: Rp1.699,53/kWh</option></select>
-        </label>
-        <label data-phev hidden>Porsi jarak pakai listrik (%)<input id="nShare" type="number" inputmode="decimal" min="0" max="100" step="1" value="85"></label>
+        <label>Harga beli (juta Rp)<input id="nPrice" type="number" inputmode="decimal" min="0" step="1"></label>
+        <label>Konsumsi listrik (kWh per 100 km)<input id="nKwh" type="number" inputmode="decimal" min="1" step="0.1"></label>
+        <label data-phev hidden>Porsi jarak pakai listrik (%)<input id="nShare" type="number" inputmode="decimal" min="0" max="100" step="1" value="70"></label>
         <label data-phev hidden>Konsumsi saat mode bensin (km/liter)<input id="nKmpl" type="number" inputmode="decimal" min="1" step="0.1" value="15"></label>
         <label>Wall charger + instalasi (juta Rp)<input id="nWall" type="number" inputmode="decimal" min="0" step="0.5" value="20"></label>
         <label>Susut 5 tahun (%)<input id="nDep" type="number" inputmode="decimal" min="0" max="100" step="1" value="40"></label>
         <label>Servis + ban (juta Rp/tahun)<input id="nServ" type="number" inputmode="decimal" min="0" step="0.1" value="2"></label>
         <label>Pajak (juta Rp/tahun)<input id="nTax" type="number" inputmode="decimal" min="0" step="0.1" value="1"></label>
         <label class="full">Asuransi (juta Rp/tahun)<input id="nIns" type="number" inputmode="decimal" min="0" step="0.1" value="3.5"></label>
+        </div></details>
       </div>
     </div>
   </section>
@@ -198,6 +226,7 @@ footer p{margin:0 0 6px}
   </section>
 
   <footer>
+    <p>Daftar mobil dan angka bawaan adalah perkiraan: harga mobil baru dari daftar harga media (OTR Jakarta, Okt-Nov 2026), konsumsi dari hasil tes atau estimasi. Harga BBM Sumut per 19 Nov 2026. Ubah di kolom Detail supaya sesuai kondisi lu.</p>
     <p>Ini simulasi dari angka yang lu isi dan asumsi bawaan, bukan saran beli atau saran keuangan. Hasil nyata bisa beda karena harga jual bekas, tarif listrik, dan pemakaian lu.</p>
     <p>Acuan bawaan: Pertalite Rp10.000 dan Pertamax Rp16.300 per liter di Sumatera Utara (RCTI+, 19 Nov 2026); tarif listrik rumah tangga November 2026 (Okezone, 3 Nov 2026). Perhitungan biaya 5 tahun belum memasukkan bunga cicilan atau nilai uang.</p>
     <p>Data yang lu ketik diproses di browser lu dan tidak dikirim ke mana pun.</p>
@@ -214,6 +243,7 @@ footer p{margin:0 0 6px}
   <a class="adall" href="#produk" id="adAll">Lihat semua perlengkapan J5 ↓</a>
 </aside>
 
+<script src="cars.js"></script>
 <script>
 /* ===== Pengaturan iklan afiliasi =====
    Isi url dengan link afiliasi lu (harus diawali https://). Item tanpa url tidak tampil
@@ -240,16 +270,20 @@ const pct=x=>x.toLocaleString('id-ID',{maximumFractionDigits:0})+'%';
 const yrs=x=>x.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+' tahun';
 let last='';
 
+const ICE_IDX=n=>'i'+ICE.findIndex(c=>c[1].includes(n));
+const NEW_IDX=n=>'n'+NEW.findIndex(c=>c[2]===n);
 const PRESETS=[
- {name:'Xpander ke J5 (data nolbensin)',v:{oFuel:16300,oPrice:16300,oKmpl:11,km:1000,oSale:205,oDep:30,oServ:2.4,oTax:3,oIns:2.5,nType:'ev',nPrice:356.8,nKwh:14.15,nTariffSel:1699.53,nWall:22,nDep:40,nServ:1.6,nTax:0.9,nIns:3.4}},
- {name:'Pemakaian ringan (Livina Pertalite)',v:{oFuel:10000,oPrice:10000,oKmpl:7.5,km:1500,oSale:90,oDep:30,oServ:6,oTax:2.5,oIns:0,nType:'ev',nPrice:356.8,nKwh:14.15,nTariffSel:1699.53,nWall:22,nDep:40,nServ:1.6,nTax:0.9,nIns:3.4}},
- {name:'Xpander ke PHEV (57 km per hari kerja)',v:{oFuel:16300,oPrice:16300,oKmpl:7.7,km:1254,oSale:270,oDep:30,oServ:4,oTax:3.5,oIns:3,nType:'phev',nPrice:340,nKwh:17,nShare:95,nKmpl:15,nTariffSel:1699.53,nWall:10,nDep:45,nServ:2.5,nTax:1,nIns:3.5}}
+ {name:'Xpander ke J5 (data nolbensin)',oCar:ICE_IDX('Xpander'),nCar:NEW_IDX('J5 EV Premium'),v:{oFuel:16300,oPrice:16300,oKmpl:11,km:1000,oSale:205,oDep:30,oServ:2.4,oTax:3,oIns:2.5,nType:'ev',nPrice:356.8,nKwh:14.15,nTariffSel:1699.53,nWall:22,nDep:40,nServ:1.6,nTax:0.9,nIns:3.4}},
+ {name:'Pemakaian ringan (Livina Pertalite)',oCar:ICE_IDX('Grand Livina'),nCar:NEW_IDX('J5 EV Premium'),v:{oFuel:10000,oPrice:10000,oKmpl:7.5,km:1500,oSale:90,oDep:30,oServ:6,oTax:2.5,oIns:0,nType:'ev',nPrice:356.8,nKwh:14.15,nTariffSel:1699.53,nWall:22,nDep:40,nServ:1.6,nTax:0.9,nIns:3.4}},
+ {name:'Xpander ke PHEV (57 km per hari kerja)',oCar:ICE_IDX('Xpander'),nCar:'man',v:{oFuel:16300,oPrice:16300,oKmpl:7.7,km:1254,oSale:270,oDep:30,oServ:4,oTax:3.5,oIns:3,nType:'phev',nPrice:340,nKwh:17,nShare:95,nKmpl:15,nTariffSel:1699.53,nWall:10,nDep:45,nServ:2.5,nTax:1,nIns:3.5}}
 ];
 function applyPreset(p){
+  $('oCar').value=p.oCar;$('nCar').value=p.nCar;
   for(const k in p.v){const el=$(k);if(el)el.value=p.v[k]}
-  $('oFuel').value=[10000,16300].includes(+p.v.oPrice)?p.v.oPrice:0;
-  syncType();calc();
+  setFuelSel();syncType();showInfo();calc();
 }
+const FUELS=[10000,16300,20000,24200];
+function setFuelSel(){const v=+$('oPrice').value;$('oFuel').value=FUELS.includes(v)?v:0}
 function syncType(){
   const ph=$('nType').value==='phev';
   document.querySelectorAll('[data-phev]').forEach(e=>e.hidden=!ph);
@@ -257,7 +291,7 @@ function syncType(){
 
 const REQ=['oPrice','oKmpl','km','oSale','nPrice','nKwh','nShare','nKmpl'];
 const OPT=['oServ','oTax','oIns','nWall','nServ','nTax','nIns'];
-const LBL={};
+const LBL={oCar:'Mobil lu sekarang',nCar:'Mobil baru incaran'};
 function decorate(){
   REQ.concat(OPT).forEach(id=>{
     const l=$(id).closest('label'),tn=l.firstChild;
@@ -271,15 +305,20 @@ function decorate(){
 }
 function missing(){
   const phev=$('nType').value==='phev',bad=[];
+  if(!$('oCar').value)bad.push('oCar');if(!$('nCar').value)bad.push('nCar');
   const empty=id=>$(id).value.trim()==='';
   ['oPrice','oKmpl','km','nPrice','nKwh'].forEach(id=>{if(empty(id)||num(id)<=0)bad.push(id)});
   if(empty('oSale'))bad.push('oSale');
   if(phev){if(empty('nShare'))bad.push('nShare');if(empty('nKmpl')||num('nKmpl')<=0)bad.push('nKmpl')}
   return bad;
 }
+let touched=false;
+document.addEventListener('input',()=>{touched=true},true);
 function calc(){
   const miss=missing();
-  REQ.forEach(id=>$(id).classList.toggle('bad',miss.includes(id)));
+  REQ.concat(['oCar','nCar']).forEach(id=>$(id).classList.toggle('bad',touched&&miss.includes(id)));
+  if(['oPrice','oKmpl'].some(i=>miss.includes(i)))$('oDet').open=true;
+  if(['nPrice','nKwh','nShare','nKmpl'].some(i=>miss.includes(i)))$('nDet').open=true;
   $('copy').disabled=miss.length>0;
   if(miss.length){
     const v=$('verdict');v.classList.add('bad');
@@ -378,7 +417,7 @@ $('adX').addEventListener('click',()=>{adClosed=true;$('adBox').hidden=true;clea
 $('presets').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="chip" data-i="${i}">${p.name}</button>`).join('');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)applyPreset(PRESETS[+b.dataset.i])});
 $('oFuel').addEventListener('change',()=>{const v=+$('oFuel').value;if(v)$('oPrice').value=v;calc()});
-$('oPrice').addEventListener('input',()=>{const v=+$('oPrice').value;$('oFuel').value=[10000,16300].includes(v)?v:0});
+$('oPrice').addEventListener('input',setFuelSel);
 $('nType').addEventListener('change',()=>{syncType();calc()});
 document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calc));
 $('copy').addEventListener('click',async()=>{
@@ -388,5 +427,37 @@ $('copy').addEventListener('click',async()=>{
     try{document.execCommand('copy');m.textContent='Tersalin.'}catch(_){m.textContent='Gagal menyalin, blok dan salin manual.'}ta.remove()}
   setTimeout(()=>m.textContent='',2500);
 });
-decorate();syncType();renderAff();renderGrid();calc();
+
+const rpf=n=>n.toLocaleString('id-ID');
+function fillCars(){
+  const og={};ICE.forEach((c,i)=>{(og[c[0]]=og[c[0]]||[]).push(`<option value="i${i}">${c[1]}</option>`)});
+  $('oCar').innerHTML='<option value="">Pilih mobil lu…</option>'+Object.keys(og).map(b=>`<optgroup label="${b}">${og[b].join('')}</optgroup>`).join('')+'<option value="man">Mobil lain (isi manual)</option>';
+  const ng={};NEW.forEach((c,i)=>{const k=(c[0]==='ev'?'EV ':'PHEV ')+c[1];(ng[k]=ng[k]||[]).push(`<option value="n${i}">${c[2]} · Rp${rpf(c[3])} jt</option>`)});
+  $('nCar').innerHTML='<option value="">Pilih mobil incaran…</option>'+Object.keys(ng).map(b=>`<optgroup label="${b}">${ng[b].join('')}</optgroup>`).join('')+'<option value="man">Mobil lain (isi manual)</option>';
+}
+function pickOld(){
+  const v=$('oCar').value;
+  if(v.startsWith('i')){const c=ICE[+v.slice(1)];$('oPrice').value=FUEL[c[2]];$('oKmpl').value=c[3];setFuelSel()}
+  else if(v==='man'){$('oPrice').value='';$('oKmpl').value='';$('oDet').open=true;setFuelSel()}
+  showInfo();calc();
+}
+function pickNew(){
+  const v=$('nCar').value;
+  if(v.startsWith('n')){const c=NEW[+v.slice(1)];$('nType').value=c[0];$('nPrice').value=c[3];$('nKwh').value=c[4];
+    if(c[0]==='phev'){$('nShare').value=c[5];$('nKmpl').value=c[6]}$('nWall').value=c[7];syncType()}
+  else if(v==='man'){$('nPrice').value='';$('nKwh').value='';$('nDet').open=true}
+  showInfo();calc();
+}
+function showInfo(){
+  let v=$('oCar').value,t='';
+  if(v.startsWith('i')){const c=ICE[+v.slice(1)];t=`Terisi otomatis: ${c[3]} km/liter (perkiraan campuran), BBM sesuai pilihan. Isi pemakaian dan harga jual, lalu cek Detail kalau mau ubah.`}
+  else if(v==='man')t='Isi BBM dan konsumsi di Detail di bawah.';
+  $('oInfo').textContent=t;
+  v=$('nCar').value;t='';
+  if(v.startsWith('n')){const c=NEW[+v.slice(1)];t=`Terisi otomatis: harga OTR Jakarta sekitar Rp${rpf(c[3])} jt (daftar harga media Okt-Nov 2026), ${c[4].toString().replace('.',',')} kWh/100 km, sumber: ${SRC[c[8]]}`+(c[0]==='phev'?`, ${c[5]}% jarak pakai listrik, ${c[6]} km/liter mode bensin`:'')+'. Estimasi, ubah di Detail kalau beda.'}
+  else if(v==='man')t='Isi harga dan konsumsi di Detail di bawah.';
+  $('nInfo').textContent=t;
+}
+$('oCar').addEventListener('change',pickOld);$('nCar').addEventListener('change',pickNew);
+fillCars();decorate();syncType();renderAff();renderGrid();calc();
 </script>
