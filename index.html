@@ -88,7 +88,8 @@ body{padding-block-end:150px}
 .ad-x:hover{color:var(--fg)}
 .adlink{display:block;text-decoration:none;color:inherit}
 .adlink b{display:block;font:600 15px var(--font-d)}
-.adlink p{margin:2px 0 4px;font-size:13px;color:var(--mute)}
+.adlink p{margin:2px 0 4px;font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.adlink b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .adlink .go{color:var(--green);font-weight:600;font-size:13px}
 .adlink.ph{opacity:.85}
 @media (prefers-reduced-motion:no-preference){#adBody{animation:adin .35s ease}@keyframes adin{from{opacity:0}to{opacity:1}}}
@@ -200,12 +201,18 @@ footer p{margin:0 0 6px}
 /* ===== Pengaturan iklan afiliasi =====
    Isi url dengan link afiliasi lu (harus diawali https://). Item tanpa url tidak tampil
    kalau SHOW_PLACEHOLDER = false. Ubah SHOW_PLACEHOLDER jadi false sebelum dibagikan. */
-const SHOW_PLACEHOLDER = true;
+const SHOW_PLACEHOLDER = false;
 const AFFILIATES = [
-  {title:'Wall charger dan instalasi', desc:'Pasang charger di rumah supaya ngecas murah dan nyaman.', url:'', cta:'Lihat penawaran'},
-  {title:'Asuransi mobil listrik', desc:'Bandingkan premi asuransi untuk EV dan PHEV.', url:'', cta:'Cek premi'},
-  {title:'Simulasi cicilan', desc:'Hitung cicilan sebelum ke dealer.', url:'', cta:'Coba simulasi'},
-  {title:'Aksesori dan perlengkapan EV', desc:'Kabel, pelindung, dan perlengkapan harian.', url:'', cta:'Lihat produk'}
+  {title:'Storage Headunit Jaecoo J5',desc:'Manfaatkan ruang kosong di belakang layar monitor J5 dengan silicone backside storage dari OTOPROJECT.',url:'https://s.shopee.co.id/3g5bsSqna4',cta:'Lihat produk'},
+  {title:'Organizer Kompartemen Jaecoo J5',desc:'Kotak penyimpanan, kotak gelas, dan pengatur konsol serta sandaran tangan dari Xmate untuk J5.',url:'https://s.shopee.co.id/70M3qf79ae',cta:'Lihat produk'},
+  {title:'Selang Hawa AC Mobil Jaecoo J5',desc:'Selang hawa AC untuk Jaecoo J5, pas buat pemakaian harian.',url:'https://s.shopee.co.id/8pni26GZNk',cta:'Lihat produk'},
+  {title:'Xmate Karpet Mobil Jaecoo J5 EV',desc:'Karpet TPE untuk J5 EV 2025 sampai sekarang, tahan air, gampang dibersihkan, garansi 10 tahun.',url:'https://s.shopee.co.id/9fMp1gmCyC',cta:'Lihat produk'},
+  {title:'Galtec Tempered Glass Screen Protector J5',desc:'Pelindung layar headunit J5 dari goresan dan benturan barang tajam atau keras.',url:'https://s.shopee.co.id/9fMp2dG7qG?share_channel_code=1',cta:'Lihat produk'},
+  {title:'Karpet Mobil Mie Premium Jaecoo J5',desc:'Karpet full PVC dari ROYAL MART, lebih awet dan tahan lama.',url:'https://s.shopee.co.id/gS0KG9N65?share_channel_code=1',cta:'Lihat produk'},
+  {title:'Fusion R Cover Sarung Mobil EV',desc:'Sarung mobil 4 lapis waterproof, melindungi dari panas terik dan hujan deras.',url:'https://s.shopee.co.id/6q2dfeSTWd?share_channel_code=1',cta:'Lihat produk'},
+  {title:'Laci Bawah Organizer Silikon Anti Slip',desc:'Silicone lower center console storage dari OTOPROJECT untuk laci bawah konsol tengah J5.',url:'https://s.shopee.co.id/3g5btvxtlr?share_channel_code=1',cta:'Lihat produk'},
+  {title:'Otoproject Silicone Center Cup Holder J5',desc:'Cup holder silikon anti tumpah dari OTOPROJECT, jaga konsol tengah J5 dari tumpahan dan embun minuman.',url:'https://s.shopee.co.id/3VmBhfJvlh?share_channel_code=1',cta:'Lihat produk'},
+  {title:'Paket Peredam Kap Mesin Jaecoo J5',desc:'Paket peredam tipe lepas E4, bisa dipasang di bagian depan kap mesin J5.',url:'https://s.shopee.co.id/70M3sBzmZ1?share_channel_code=1',cta:'Lihat produk'}
 ];
 
 const $=id=>document.getElementById(id);
