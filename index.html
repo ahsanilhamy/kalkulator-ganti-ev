@@ -82,6 +82,10 @@ input.bad,select.bad{border-color:var(--red);background:color-mix(in srgb,var(--
 .copy:disabled{opacity:.4;cursor:not-allowed}
 .miss{color:var(--red);font-weight:600}
 body{padding-block-end:210px}
+html{scroll-behavior:smooth}
+.cta{display:block;text-align:center;margin-top:14px;background:var(--green);color:var(--on-accent);font:700 16px var(--font-d);padding:14px 18px;border-radius:14px;text-decoration:none}
+.cta:hover{filter:brightness(1.08)}
+#hitung{scroll-margin-top:12px}
 .adbox{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100% - 24px));background:var(--surface);border:1.5px solid var(--green);border-radius:18px;padding:10px 12px 12px;box-shadow:0 10px 34px rgba(0,0,0,.45)}
 .ad-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .dots{display:flex;gap:5px;margin-left:auto}
@@ -121,13 +125,24 @@ footer{font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding
 footer p{margin:0 0 6px}
 @media (max-width:640px){.cols,.fields{grid-template-columns:1fr}.bar-row{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:no-preference){.seg{transition:width .25s ease}}
+@media (max-width:520px){
+  .adbox{padding:8px 10px 8px;border-radius:16px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  .ad-top{margin-bottom:6px}
+  .adlink{gap:10px;align-items:center}
+  .adlink .th{flex-basis:52px;width:52px;height:52px;border-radius:10px}
+  .adlink p{display:none}
+  .adlink b{font-size:13.5px;-webkit-line-clamp:2}
+  .adlink .go{align-self:flex-start;font-size:12px;padding:5px 12px;margin-top:2px}
+  .adall{display:none}
+}
 </style>
 
 <div class="wrap">
   <header>
     <span class="brand">nolbensin.ev.id</span>
     <h1>Kalkulator <em>ganti mobil</em> ke EV</h1>
-    <p class="lead">Isi data mobil lu sekarang dan mobil listrik atau PHEV incaran. Hasilnya langsung muncul: hemat per bulan, balik modal, dan untung rugi kalau dijual di tahun ke-5.</p>
+    <p class="lead">Isi data mobil lu dan mobil listrik atau PHEV incaran. Langsung keluar hemat per bulan, balik modal, dan untung rugi 5 tahun.</p>
+    <a class="cta" href="#hitung">Mulai hitung ↓</a>
   </header>
 
   <section>
@@ -137,7 +152,7 @@ footer p{margin:0 0 6px}
     <p class="legend2"><span><b>*</b> wajib diisi, hasil baru muncul kalau semuanya terisi</span><span>"opsional" boleh diisi 0 atau dibiarkan nilai awalnya</span></p>
   </section>
 
-  <section class="cols">
+  <section class="cols" id="hitung">
     <div class="panel">
       <h2>Mobil lu sekarang</h2>
       <div class="fields">
@@ -268,7 +283,7 @@ const jt=x=>(x/1e6).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFract
 const rp=x=>'Rp'+Math.round(x).toLocaleString('id-ID');
 const pct=x=>x.toLocaleString('id-ID',{maximumFractionDigits:0})+'%';
 const yrs=x=>x.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+' tahun';
-let last='';
+let last='';let resultSeen=false;
 
 const ICE_IDX=n=>'i'+ICE.findIndex(c=>c[1].includes(n));
 const NEW_IDX=n=>'n'+NEW.findIndex(c=>c[2]===n);
@@ -320,6 +335,7 @@ function calc(){
   if(['oPrice','oKmpl'].some(i=>miss.includes(i)))$('oDet').open=true;
   if(['nPrice','nKwh','nShare','nKmpl'].some(i=>miss.includes(i)))$('nDet').open=true;
   $('copy').disabled=miss.length>0;
+  if(!miss.length&&!resultSeen){resultSeen=true;renderAff()}
   if(miss.length){
     const v=$('verdict');v.classList.add('bad');
     v.innerHTML=`<span class="tag">Belum lengkap</span><div class="big"><span>Lengkapi dulu</span> kolom bertanda *</div><div class="miss">${miss.map(id=>LBL[id]).join(', ')}</div><div style="margin-top:6px;color:var(--mute)">Angka 0 atau kosong di kolom wajib belum bisa dihitung.</div>`;
@@ -459,5 +475,5 @@ function showInfo(){
   $('nInfo').textContent=t;
 }
 $('oCar').addEventListener('change',pickOld);$('nCar').addEventListener('change',pickNew);
-fillCars();decorate();syncType();renderAff();renderGrid();calc();
+fillCars();decorate();syncType();renderGrid();calc();
 </script>
